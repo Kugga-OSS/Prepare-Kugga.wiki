@@ -1,0 +1,15 @@
+我们知道常用的实时通信方法一般有如下三种
+1. Ajax轮询
+2. 长轮询(微信网页版)
+3. WebSocket
+
+前两种方法都是通过客户端主动向客户端发起请求，两者异同大概是Ajax轮询是每隔一段时间就去请求一次服务器，看看有没有数据更新。长轮询的方式是连接阻塞在那里，当数据发生更新的时候返回。两者都是全双工的Http请求，但是却都只实现了单工的效果。所以我们一般都是使用基于Http协议的协议升级WebSocket协议。
+
+在Netty中使用WebSocket协议很简单，基本和使用Http协议流程差不多。相比Http只需要一些额外的处理WebSocket的handler即可。
+1. ChunkedWriteHandler, 用于大数据流读写的支持
+2. HttpServerCodec
+3. HttpObjectAggregator 对HttpMessage进行聚合为FullHttpResponse或FullHttpRequest
+以上三个都是针对Http协议的Handler，由于WebSocket是基于Http协议，所以也需要这些Handler
+4. WebSocketServerProtocolHandler, 用于配置WebSocket服务端的路由、心跳检测等功能。
+
+其中要注意的是WebSocket中的传输单位不是HttpObject, 而是TextWebSocketFrame.
